@@ -1,0 +1,36 @@
+# Project paths, recording scope, and data preparation.
+# Paths are relative to the directory containing this file, not the shell's cwd.
+project:
+  name: pamap2-sql-analysis
+  phase: 0
+
+recording_scope:
+  sessions:
+    - Protocol
+    - Optional
+
+paths:
+  raw_dataset: data/raw/PAMAP2_Dataset
+  output_data: outputs/data
+  quality_reports: outputs/quality_reports
+  query_results: outputs/query_results
+  figures: outputs/figures
+
+preparation:
+  protocol_dir: data/raw/Protocol
+  optional_dir: data/raw/Optional
+  expanded_output_dir: data/processed_protocol_optional_test
+  readme_pdf: data/raw/PAMAP2_Doc/readme.pdf
+  subjects_pdf: data/raw/PAMAP2_Doc/subjectInformation.pdf
+  output_dir: data/processed
+  file_pattern: "subject*.dat"
+  expected_columns: 54
+  expected_subject_ids: [101, 102, 103, 104, 105, 106, 107, 108, 109]
+  chunk_size: 10000
+
+
+windowing:
+  input_csv: data/processed/sensor_readings.csv
+  output_csv: data/processed/sensor_windows_1s.csv
+  # Replace the generated summary only after the new file is complete.
+  overwrite: true

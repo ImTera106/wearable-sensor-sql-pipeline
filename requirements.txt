@@ -1,0 +1,17 @@
+# Existing profiling notebook and legacy conversion script.
+numpy
+pandas
+matplotlib
+
+# Jupyter execution and notebook structure validation.
+ipykernel
+nbformat
+
+# Nonsecret project path configuration.
+PyYAML
+
+# Extract dataset metadata from the source PDFs.
+pypdf>=5
+
+# Add a MySQL driver when the Phase 3 loading method is approved.
+# Quarto and its PDF toolchain are separate tools; neither is installed in Phase 0.

@@ -1,0 +1,58 @@
+# Local environments, Python/Jupyter caches, and editor/OS metadata.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.idea/
+.vscode/
+
+# Credentials and local environment overrides; retain the empty template.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Immutable raw sources and generated datasets; retain directory markers.
+/data/raw/*
+!/data/raw/.gitkeep
+
+# Existing source download and extraction wrapper are preserved locally.
+/data/*.zip
+/data/pamap2+physical+activity+monitoring/
+
+# Generated reports, result data, and figures stay local.
+/outputs/**
+!/outputs/**/
+!/outputs/**/.gitkeep
+
+# Legacy bulk exports if the old script is deliberately run with --output-dir .
+/pamap2_combined.csv
+/pamap2_column_dictionary.csv
+/pamap2_validation_report.csv
+/pamap2_file_summary.csv
+/pamap2_validation_notes.md
+
+# Temporary artifacts and Quarto/PDF build products, not report source.
+/tmp/
+/temp/
+.quarto/
+*_cache/
+/docs/final_report.pdf
+/docs/final_report.tex
+/docs/final_report_files/
+*.aux
+*.log
+*.out
+*.toc
+
+# Retired architecture and preserved historical work (local only).
+/archive/
+
+# Large intermediate datasets
+/data/processed/sensor_readings.csv

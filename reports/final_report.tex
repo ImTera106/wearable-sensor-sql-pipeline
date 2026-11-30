@@ -1,0 +1,868 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Exploring Heart Rate and Movement Patterns Across Physical Activities using Wearable Sensor Data},
+  pdfauthor={Linglu Li},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Exploring Heart Rate and Movement Patterns Across Physical
+Activities using Wearable Sensor Data}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{DATA 521 \textbar{} Final Project}
+\author{Linglu Li}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\newpage
+
+\section{Introduction}\label{introduction}
+
+\subsection{Background and public health
+significance}\label{background-and-public-health-significance}
+
+Wearable sensors are becoming increasingly important in healthcare as
+they allow continuous health monitoring in the real world. Traditional
+clinical assessment is limited because it occurs only at periodic visits
+and relies on patient self-report, which is prone to recall bias and may
+not give the full picture of a patient's health. Wearable sensors
+(smartwatches, fitness trackers, medical monitoring devices etc) provide
+a practical solution by enabling real-world monitoring. This allows
+earlier problem detection, tailored treatment, and improved outcomes
+(Dunn et al., 2018; Kristoffersson \& Lindén, 2022).
+
+For instance, wearable heart rate monitors can detect arrhythmias and
+motion sensors can monitor gait changes in Parkinson's patients (Dunn et
+al., 2018). To interpret data from these wearables reliably, it is
+essential to understand how sensor data vary between individuals,
+activities, and sensor locations.
+
+\subsection{Project objective}\label{project-objective}
+
+This project looks at how movement patterns and heart rate responses
+differ between individuals when they perform the same physical activity.
+It's hoped that a better understanding of these differences will help
+researchers interpret wearable sensor data across individuals and will
+in turn support future applications in individualised physical activity
+monitoring.
+
+Using SQL, this study examines activity duration for each participant,
+compares heart rate and acceleration across individuals and activities,
+and looks at how these measurements change over time. It also examines
+differences in acceleration across three locations: hand, chest, and
+ankle.
+
+\section{Dataset}\label{dataset}
+
+\subsection{Data source and study
+population}\label{data-source-and-study-population}
+
+The data come from the PAMAP2 Physical Activity Monitoring dataset from
+the
+\href{https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring}{UCI
+Machine Learning Repository}. Nine participants (eight males, one
+female) were involved in the study, all of whom were employees or
+students at DFKI. The mean age of the participants was 27.22 ± 3.31. The
+participants were asked to carry out 12 prescribed activities and some
+also carried out six optional activities.
+
+Movement data were collected using three inertial measurement units
+(IMUs) mounted on the dominant wrist, chest and dominant side ankle at
+100Hz. Heart rate was recorded via a separate heart rate monitor at
+approximately 9Hz. In total over 10 hours of sensor data were collected,
+of which just under 8 hours were labeled as one of the 18 physical
+activities. Participants completed a sequence of prescribed activities
+during the recording session, with breaks or other transitional
+activities in between. The sensor timestamps carried over between
+activities instead of resetting to zero. Transitional activities were
+coded as (\texttt{activity\_id\ =\ 0}).
+
+Further details on the study population, data collection protocol, and
+sensor specifications can be found in the
+\href{./data/raw/PAMAP2_Doc/readme.pdf}{README}.
+
+\subsection{Dataset scope and size}\label{dataset-scope-and-size}
+
+In this study, we focus on heart rate recordings and three axis
+acceleration measurements (in the ±16g range) from the wrist, chest and
+ankle sensors.
+
+We selected the ±16g accelerometer over the ±6g accelerometer to prevent
+sensor saturation during the high impact activities (e.g., running).
+Transitional activities (\texttt{activity\_id\ =\ 0}) were excluded from
+the analysis.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5500}}@{}}
+\caption{Dataset dimensions before and after
+aggregation.}\label{tbl-source-counts}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Number of records
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Number of columns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Number of records
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Number of columns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{./data/processed/sensor_readings.csv}{Original protocol and
+optional recordings} & 3,850,505 & 57 & Reported by the expanded
+preparation run; verify against the final CSV \\
+\href{./data/processed/sensor_windows_1s.csv}{Aggregated one-second
+windows} & 27,360 & 17 & Aggregated into one-second windows, calculated
+summary statistics and valid sample counts, and incorporated segment
+identifiers \\
+\end{longtable}
+
+\section{Data preparation and
+Transformation}\label{data-preparation-and-transformation}
+
+The raw sensor recordings were combined into a single CSV file with
+identifiers for each participant, session, and sample. Transitional
+activities (activity\_id = 0) were excluded, and only heart rate and
+three-axis acceleration (±16g) from the wrist, chest, and ankle were
+selected.
+
+The IMUs and heart rate monitor recorded data at 100 Hz and
+approximately 9 Hz, respectively, resulting in approximately 100
+acceleration samples per sensor and nine heart rate samples per second.
+
+To simplify the analysis, acceleration measurements along the three axes
+were converted into acceleration magnitude:
+
+\[
+a_{\text{magnitude}} = \sqrt{a_x^2 + a_y^2 + a_z^2}
+\]
+
+The sensor readings were aggregated into non-overlapping one-second
+windows within each continuous activity segment. The following
+statistics were calculated for each window:
+
+\begin{itemize}
+\tightlist
+\item
+  Mean Heart Rate: Sum of the 9 HR measurements divided by 9.
+\item
+  Mean acceleration magnitude: Sum of the 100 magnitudes divided by 100.
+\item
+  Sample SD of acceleration magnitude: Measures how much those 100
+  magnitudes fluctuate within one second.
+\item
+  Number of valid samples for each sensor measurement
+\end{itemize}
+
+A unique segment identifier (\texttt{segment\_id}) was assigned to each
+continuous activity segment to distinguish separate periods of the same
+activity.
+
+Missing measurements were excluded from the corresponding calculations
+without imputation.
+
+After aggregation, each row represents a one-second summary for a
+specific participant performing a specific activity, rather than a
+sensor reading at a single time point. The dataset dimensions before and
+after aggregation are summarized in Table~\ref{tbl-source-counts}.
+
+This transformation reduced the data volume while preserving information
+on physiological responses, movement patterns, and measurement
+availability. The processed data were imported into MySQL and organized
+into four relational tables for subsequent SQL analysis.
+
+\section{Relational database design}\label{relational-database-design}
+
+\subsection{Database schema and table
+overview}\label{database-schema-and-table-overview}
+
+{[}Name the final MySQL schema. Describe the purpose and unit of
+observation of each table. Explain why activity segments connect
+participants and activities and how a segment relates to its windows.{]}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1300}}@{}}
+\caption{Database entities and imported record
+counts.}\label{tbl-database-counts}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Table
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit of observation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Columns
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Table
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit of observation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Columns
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{subjects} & One participant & 9 & 8 \\
+\texttt{activities} & One activity label & 19 & 6 \\
+\texttt{activity\_segments} & One continuous activity segment per
+participant & 125 & 6 \\
+\texttt{sensor\_windows\_1s} & One one-second window within one segment
+& 27,360 & 17 \\
+\end{longtable}
+
+\subsection{Entity relationship diagram
+(ERD)}\label{entity-relationship-diagram-erd}
+
+The database structure is illustrated in \textbf{?@fig-erd}.
+
+{[}Explain the one-to-many relationships: subjects to activity segments;
+activities to activity segments; activity segments to sensor windows.
+Explain the composite primary key for sensor windows. Keep recording
+identity on each segment so that protocol and optional sessions are
+distinguishable. Verify that the ERD matches the actual database.{]}
+
+\subsection{Data dictionary}\label{data-dictionary}
+
+The following dictionary uses the saved SQL definitions for the two
+lookup tables and the proposed relational design for the remaining
+tables. Verify all types, key constraints and nullability against
+\texttt{SHOW\ CREATE\ TABLE} before submission. PK denotes primary key;
+FK denotes foreign key; NN denotes NOT NULL; a dash denotes no special
+constraint specified. Proposed constraints are marked in the
+corresponding captions.
+
+\subsubsection{Subjects}\label{subjects}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1300}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4500}}@{}}
+\caption{Data dictionary for
+\texttt{subjects}}\label{tbl-dict-subjects}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+subject\_id & INT & PK, NN & Unique participant ID (101--109) \\
+sex & VARCHAR(10) & --- & Sex recorded in the subject metadata \\
+age & INT & --- & Age in years \\
+height\_cm & INT & --- & Height in centimeters \\
+weight\_kg & INT & --- & Weight in kilograms \\
+resting\_hr & INT & --- & Resting heart rate (bpm) \\
+max\_hr & INT & --- & Maximum heart rate (bpm) : 220 - age \\
+dominant\_hand & VARCHAR(10) & --- & Dominant hand: left or right \\
+\end{longtable}
+
+The reported maximum heart rate equals 220 minus age for all nine
+subjects, suggesting an estimate rather than a measured maximum; the
+source does not specify the calculation method.
+
+\subsubsection{Activities}\label{activities}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}@{}}
+\caption{Data dictionary for
+\texttt{activities}}\label{tbl-dict-activities}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+activity\_id & INT & PK, NN & Unique activity code from the source \\
+activity\_name & VARCHAR(50) & --- & Name of the physical activity \\
+estimated\_duration\_min & INT & Nullable & Total planned protocol
+duration (minutes); not actual recorded duration \\
+met\_min & DECIMAL(4,1) & Nullable & Lower reference metabolic
+equivalent \\
+met\_max & DECIMAL(4,1) & Nullable & Upper reference metabolic
+equivalent \\
+\end{longtable}
+
+MET is a reference measure of energy expenditure relative to rest.
+Single MET values have identical lower and upper bounds. The protocol
+does not provide these MET or duration values for optional activities;
+the corresponding fields remain NULL. The Nordic walking MET range is
+marked uncertain in the original protocol. If the duration column is
+renamed or removed in the final database, update this dictionary.
+
+\subsubsection{Activity segments}\label{activity-segments}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}@{}}
+\caption{Data dictionary for
+\texttt{activity\_segments}}\label{tbl-dict-segments}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+segment\_id & INT & PK, NN & Unique activity segment ID \\
+subject\_id & INT & FK, NN & Participant ID \\
+activity\_id & INT & FK, NN & Physical activity ID \\
+recording\_id & VARCHAR(30) & NN & Recording session ID \\
+segment\_start\_sec & DECIMAL(10,2) & NN & First timestamp of the
+segment (sec) \\
+segment\_end\_sec & DECIMAL(10,2) & NN & Last timestamp of the segment
+(sec) \\
+\end{longtable}
+
+If \texttt{total\_duration\_sec}, \texttt{total\_windows} or
+\texttt{total\_samples} is materialized in this table rather than
+calculated in a query or view, add the corresponding dictionary entries.
+Elapsed segment duration is the last timestamp minus the first
+timestamp; sampled duration is a separate measure estimated from the raw
+sample count and sampling frequency.
+
+\subsubsection{Sensor windows}\label{sensor-windows}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3400}}@{}}
+\caption{Data dictionary for \texttt{sensor\_windows\_1s}; composite PK
+is (\texttt{segment\_id},
+\texttt{window\_start\_sec})}\label{tbl-dict-windows}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Column
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SQL type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Description
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+segment\_id & INT & PK, FK, NN & Unique activity segment ID \\
+window\_start\_sec & INT & PK, NN & Window start time {[} (sec) \\
+window\_end\_sec & INT & NN & Window end time ) (sec) \\
+first\_timestamp\_sec & DECIMAL(10,2) & NN & First recorded timestamp
+(sec) \\
+last\_timestamp\_sec & DECIMAL(10,2) & NN & Last recorded timestamp
+(sec) \\
+raw\_samples & INT & NN & Number of raw samples \\
+hr\_samples & INT & NN & Number of valid HR samples \\
+mean\_hr\_bpm & DECIMAL(10,3) & Nullable & Mean heart rate (bpm) \\
+hand\_accel\_samples & INT & NN & Number of valid hand samples \\
+hand\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean hand
+acceleration magnitude (m/s²) \\
+hand\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
+hand acceleration magnitude (m/s²) \\
+chest\_accel\_samples & INT & NN & Number of valid chest samples \\
+chest\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean chest
+acceleration magnitude (m/s²) \\
+chest\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
+chest acceleration magnitude (m/s²) \\
+ankle\_accel\_samples & INT & NN & Number of valid ankle samples \\
+ankle\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean ankle
+acceleration magnitude (m/s²) \\
+ankle\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
+ankle acceleration magnitude (m/s²) \\
+\end{longtable}
+
+The prepared window CSV contains three additional identifier fields:
+\texttt{subject\_id} (INT), \texttt{activity\_id} (INT) and
+\texttt{recording\_id} (VARCHAR(30)). In the proposed normalized design
+these are stored in \texttt{activity\_segments} and obtained through a
+join. If the final window table still includes these fields, document
+them here and explain the design. A mean is NULL when there are no valid
+observations and a sample SD is NULL when fewer than two valid
+observations are available. The renamed acceleration columns retain
+units of m/s².
+
+\subsection{Constraints and design
+assumptions}\label{constraints-and-design-assumptions}
+
+{[}Explain primary and foreign key choices, composite key uniqueness,
+nullability of unavailable sensor statistics and metadata, and any other
+constraints actually applied. Explain the choice of numeric types and
+VARCHAR fields. Do not report constraints that were not implemented.{]}
+
+\textbf{Figure 4.} {[}Insert full MySQL screenshot of final table
+definitions and constraints.{]}
+
+\section{Analytical questions and
+results}\label{analytical-questions-and-results}
+
+{[}State the analytical strategy: compare activity-specific
+measurements; summarize within each participant and activity before
+comparing participants so that people with longer recordings do not
+automatically receive more weight. Define any minimum coverage rule
+before comparing results, and report which activities have adequate
+observations. The five questions below are suggested; edit them to match
+the SQL queries you actually execute.{]}
+
+\subsection{Activity Duration and Sensor Measurement
+Overview}\label{activity-duration-and-sensor-measurement-overview}
+
+\textbf{Q1. How does recorded activity duration and wearable sensor
+measurements vary across participants and activities?} \textbf{Purpose:}
+{[}Explain the physiological motivation.{]}
+
+\textbf{SQL approach:} {[}Describe joins, grouping, aggregation and
+participant-level summaries in plain English.{]}
+
+\textbf{Results:} {[}Insert actual result table or summary and identify
+the exported CSV/view.{]}
+
+\textbf{Figure.} {[}Insert full MySQL screenshot for question 1.{]}
+
+\textbf{Interpretation:} {[}Explain the observed patterns and
+limitations.{]}
+
+\subsection{Activity Duration by
+Participant}\label{activity-duration-by-participant}
+
+\textbf{Q2. What is the total recorded duration of each physical
+activity for each participant?}
+
+\textbf{Purpose:} {[}Explain why activity-specific heart rate patterns
+matter.{]}
+
+\textbf{SQL approach:} {[}Describe the aggregation, weighting by valid
+acceleration counts if appropriate, and sensor location(s) used.{]}
+
+\textbf{Results:} {[}Insert actual results and identify the exported
+CSV/view.{]}
+
+\textbf{Figure.} {[}Insert full MySQL screenshot for question 2.{]}
+
+\textbf{Interpretation:} {[}Explain observed differences without
+equating magnitude directly with energy expenditure.{]}
+
+\subsection{Mean Heart Rate and Acceleration
+Variability}\label{mean-heart-rate-and-acceleration-variability}
+
+\textbf{Q3. How do mean heart rate and acceleration magnitude at
+different sensor locations vary across physical activities??}
+
+\textbf{Purpose:} {[}Connect this question to inter-individual movement
+variability.{]}
+
+\textbf{SQL approach:} {[}Compute participant-level summaries, then
+between-participant SD or another justified measure of dispersion.
+Report the number of participants per activity.{]}
+
+\textbf{Results:} {[}Insert actual results and identify the exported
+CSV/view.{]}
+
+\textbf{Figure.} {[}Insert full MySQL screenshot for question 3.{]}
+
+\textbf{Interpretation:} {[}Identify activities with more or less
+observed variability; note limited coverage.{]}
+
+\subsection{Heart Rate Variability Across Participants by
+Activity}\label{heart-rate-variability-across-participants-by-activity}
+
+\textbf{Q4. Which physical activities exhibit the greatest and least
+variability in heart rate across participants?}
+
+\textbf{Purpose:} {[}Explain why individual physiological differences
+matter when interpreting wearable data.{]}
+
+\textbf{SQL approach:} {[}Describe valid-heart-rate-weighted participant
+summaries, between-participant variability and counts.{]}
+
+\textbf{Results:} {[}Insert actual results and identify the exported
+CSV/view.{]}
+
+\textbf{Figure.} {[}Insert full MySQL screenshot for question 4.{]}
+
+\textbf{Interpretation:} {[}Interpret observed differences without
+making clinical diagnoses.{]}
+
+\subsection{Estimated Maximum Heart Rate Exceedance by Activity and
+Participant}\label{estimated-maximum-heart-rate-exceedance-by-activity-and-participant}
+
+\textbf{Q5. Which participants exceed their estimated maximum heart rate
+and during which physical activities?}
+
+\textbf{Purpose:} {[}Explain why sensor placement matters for wearable
+activity monitoring.{]}
+
+\textbf{SQL approach:} {[}Specify whether variability means
+within-window sample SD or between-participant variability; do not
+conflate the two. Compare locations using comparable
+participants/windows and report valid sample coverage.{]}
+
+\textbf{Results:} {[}Insert actual results and identify the exported
+CSV/view.{]}
+
+\textbf{Figure.} {[}Insert full MySQL screenshot for question 5.{]}
+
+\textbf{Interpretation:} {[}Explain how observed variability differs
+across placements.{]}
+
+\subsection{Database views and exported
+results}\label{database-views-and-exported-results}
+
+{[}Summarize the views created and their purpose, and identify the CSV
+file exported for each result. Include a full MySQL screenshot of the
+views and successful query execution.{]}
+
+\begin{longtable}[]{@{}lll@{}}
+\caption{Index of database views and exported analytical
+results.}\label{tbl-results-index}\tabularnewline
+\toprule\noalign{}
+Analytical question & Actual view name & Exported result CSV \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Analytical question & Actual view name & Exported result CSV \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Q1 & {[}Name{]} & {[}File{]} \\
+Q2 & {[}Name{]} & {[}File{]} \\
+Q3 & {[}Name{]} & {[}File{]} \\
+Q4 & {[}Name{]} & {[}File{]} \\
+Q5 & {[}Name{]} & {[}File{]} \\
+\end{longtable}
+
+\section{Discussion}\label{discussion}
+
+\subsection{Summary of findings}\label{summary-of-findings}
+
+{[}Summarize the most important results across the analytical questions
+in your own words. Focus on what the data reveal rather than repeating
+every number.{]}
+
+\subsection{Public health
+implications}\label{public-health-implications}
+
+{[}Discuss how understanding activity-specific, between-participant and
+sensor-placement variability may help researchers interpret wearable
+measurements and design more reliable activity-monitoring methods.
+Clearly distinguish potential applications from findings demonstrated by
+this dataset.{]}
+
+\subsection{Limitations}\label{limitations}
+
+{[}Discuss the small sample of nine participants, sex imbalance, uneven
+activity coverage, differences between protocol and optional recording
+contexts, sensor missingness and unequal sampling rates. Explain the
+loss of temporal detail from one-second aggregation, the inclusion of
+gravity in acceleration magnitude and the absence of clinical
+outcomes.{]}
+
+\section{Conclusion}\label{conclusion}
+
+{[}Briefly restate the project objective, the main findings and what was
+learned from building and querying the relational database.{]}
+
+\section*{References}\label{references}
+\addcontentsline{toc}{section}{References}
+
+\begin{itemize}
+\tightlist
+\item
+  UCI Machine Learning Repository. \emph{PAMAP2 Physical Activity
+  Monitoring}.
+  \url{https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring}
+\item
+  Dunn, J., Runge, R., \& Snyder, M. (2018). Wearables and the medical
+  revolution. Personalized Medicine, 15(5), 429--448.
+  https://doi.org/10.2217/pme-2018-0044
+\item
+  Kristoffersson, A., \& Lindén, M. (2022). A systematic review of
+  wearable sensors for monitoring physical activity. Sensors, 22(2),
+  573. https://doi.org/10.3390/s22020573
+\item
+  PAMAP2 dataset documentation: \texttt{readme.pdf},
+  \texttt{DataCollectionProtocol.pdf},
+  \texttt{DescriptionOfActivities.pdf},
+  \texttt{PerformedActivitiesSummary.pdf}, and
+  \texttt{subjectInformation.pdf}.
+\end{itemize}
+
+
+
+
+\end{document}
