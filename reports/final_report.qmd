@@ -40,7 +40,7 @@ The data come from the PAMAP2 Physical Activity Monitoring dataset from the [UCI
 
 Movement data were collected using three inertial measurement units (IMUs) mounted on the dominant wrist, chest and dominant side ankle at 100Hz. Heart rate was recorded via a separate heart rate monitor at approximately 9Hz. In total over 10 hours of sensor data were collected, of which just under 8 hours were labeled as one of the 18 physical activities. Participants completed a sequence of prescribed activities during the recording session, with breaks or other transitional activities in between. The sensor timestamps carried over between activities instead of resetting to zero. Transitional activities were coded as (`activity_id = 0`).
 
-Further details on the study population, data collection protocol, and sensor specifications can be found in the [README](/data/raw/PAMAP2_Doc/readme.pdf).
+Further details on the study population, data collection protocol, and sensor specifications can be found in the [README](https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/PAMAP2_Doc/readme.pdf).
 
 ## Dataset scope and size
 
@@ -50,8 +50,8 @@ We selected the ±16g accelerometer over the ±6g accelerometer to prevent senso
 
 | Dataset stage | Number of records | Number of columns | Description |
 |---|---:|---:|---|
-|[Original protocol and optional recordings](./data/processed/sensor_readings.csv) | 3,850,505 | 57 | Reported by the expanded preparation run; verify against the final CSV |
-| [Aggregated one-second windows](./data/processed/sensor_windows_1s.csv) | 27,360 | 17 | Aggregated into one-second windows, calculated summary statistics and valid sample counts, and incorporated segment identifiers |
+|[Original PAMAP2 dataset](https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring) | 3,850,505 | 57 | Reported by the expanded preparation run; verify against the final CSV |
+| [Aggregated one-second windows](https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv) | 27,360 | 17 | Aggregated into one-second windows, calculated summary statistics and valid sample counts, and incorporated segment identifiers |
 
 : Dataset dimensions before and after aggregation. {#tbl-source-counts tbl-colwidths="[25,10,10,55]"}
 

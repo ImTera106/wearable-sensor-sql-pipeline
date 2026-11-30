@@ -1,0 +1,19 @@
+---
+title: "Exploring Heart Rate and Movement Patterns Across Physical Activities"
+subtitle: "DATA 521 | Final Project"
+author: "Linglu Li"
+date: today
+date-format: "MMMM D, YYYY"
+format:
+  pdf:
+    keep-tex: true
+    toc: true
+    number-sections: true
+    geometry: margin=0.85in
+    fontsize: 11pt
+    colorlinks: true
+execute:
+  enabled: false
+---
+
+![Entity Relationship Diagram](./reports/figures/ERD.png){#fig-erd width=100%}

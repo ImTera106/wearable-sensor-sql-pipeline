@@ -154,7 +154,7 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={Exploring Heart Rate and Movement Patterns Across Physical Activities using Wearable Sensor Data},
+  pdftitle={Exploring Heart Rate and Movement Patterns Across Physical Activities},
   pdfauthor={Linglu Li},
   colorlinks=true,
   linkcolor={blue},
@@ -165,7 +165,7 @@
 
 
 \title{Exploring Heart Rate and Movement Patterns Across Physical
-Activities using Wearable Sensor Data}
+Activities}
 \usepackage{etoolbox}
 \makeatletter
 \providecommand{\subtitle}[1]{% add subtitle to \maketitle
@@ -250,7 +250,7 @@ coded as (\texttt{activity\_id\ =\ 0}).
 
 Further details on the study population, data collection protocol, and
 sensor specifications can be found in the
-\href{./data/raw/PAMAP2_Doc/readme.pdf}{README}.
+\href{https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/PAMAP2_Doc/readme.pdf}{README}.
 
 \subsection{Dataset scope and size}\label{dataset-scope-and-size}
 
@@ -296,13 +296,13 @@ Description
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\href{./data/processed/sensor_readings.csv}{Original protocol and
-optional recordings} & 3,850,505 & 57 & Reported by the expanded
-preparation run; verify against the final CSV \\
-\href{./data/processed/sensor_windows_1s.csv}{Aggregated one-second
-windows} & 27,360 & 17 & Aggregated into one-second windows, calculated
-summary statistics and valid sample counts, and incorporated segment
-identifiers \\
+\href{https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring}{Original
+PAMAP2 dataset} & 3,850,505 & 57 & Reported by the expanded preparation
+run; verify against the final CSV \\
+\href{https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv}{Aggregated
+one-second windows} & 27,360 & 17 & Aggregated into one-second windows,
+calculated summary statistics and valid sample counts, and incorporated
+segment identifiers \\
 \end{longtable}
 
 \section{Data preparation and
