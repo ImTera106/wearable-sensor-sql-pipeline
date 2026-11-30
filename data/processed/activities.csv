@@ -1,0 +1,20 @@
+activity_id,activity_name,MET,estimated_duration_min
+0,other/transient,,
+1,lying,1.0,3
+2,sitting,1.8,3
+3,standing,1.8,3
+4,walking,3.3-3.8,3
+5,running,7.0-8.0,3
+6,cycling,4.0,3
+7,Nordic walking,5.0-6.0,3
+9,watching TV,,
+10,computer work,,
+11,car driving,,
+12,ascending stairs,8.0,2
+13,descending stairs,3.0,2
+16,vacuum cleaning,3.5,3
+17,ironing,2.3,3
+18,folding laundry,,
+19,house cleaning,,
+20,playing soccer,,
+24,rope jumping,8.0-10.0,2
