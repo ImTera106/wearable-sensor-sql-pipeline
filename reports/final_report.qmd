@@ -30,17 +30,17 @@ For instance, wearable heart rate monitors can detect arrhythmias and motion sen
 
 This project looks at how movement patterns and heart rate responses differ between individuals when they perform the same physical activity. It's hoped that a better understanding of these differences will help researchers interpret wearable sensor data across individuals and will in turn support future applications in individualised physical activity monitoring.
 
-Using SQL, this study examines activity duration for each participant, compares heart rate and acceleration across individuals and activities, and looks at how these measurements change over time. It also examines differences in acceleration across three locations: hand, chest, and ankle.
+Using SQL, this study examines recorded activity duration, compares heart rate and acceleration magnitude across participants, activities, and sensor locations. It also examines differences in heart rate responses among participants performing the same physical activity and  identifies participants whose recorded heart rates exceed their estimated maximum heart rates.
 
 # Dataset
 
 ## Data source and study population
 
-The data come from the PAMAP2 Physical Activity Monitoring dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring). Nine participants (eight males, one female) were involved in the study, all of whom were employees or students at DFKI. The mean age of the participants was 27.22 ± 3.31. The participants were asked to carry out 12 prescribed activities and some also carried out six optional activities.
+The data come from the PAMAP2 Physical Activity Monitoring dataset from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring). Nine participants (eight males, one female) were involved in the study, all of whom were employees or students at German Research Center for Artificial Intelligence (DFKI). The mean age of the participants was 27.22 ± 3.31. The participants were asked to carry out 12 prescribed activities and some also carried out six optional activities.
 
 Movement data were collected using three inertial measurement units (IMUs) mounted on the dominant wrist, chest and dominant side ankle at 100Hz. Heart rate was recorded via a separate heart rate monitor at approximately 9Hz. In total over 10 hours of sensor data were collected, of which just under 8 hours were labeled as one of the 18 physical activities. Participants completed a sequence of prescribed activities during the recording session, with breaks or other transitional activities in between. The sensor timestamps carried over between activities instead of resetting to zero. Transitional activities were coded as (`activity_id = 0`).
 
-Further details on the study population, data collection protocol, and sensor specifications can be found in the [README](https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/PAMAP2_Doc/readme.pdf).
+Further details on the study population, data collection protocol, and sensor specifications can be found in the `/PAMAP2_Doc/readme.pdf`.
 
 ## Dataset scope and size
 
@@ -50,14 +50,14 @@ We selected the ±16g accelerometer over the ±6g accelerometer to prevent senso
 
 | Dataset stage | Number of records | Number of columns | Description |
 |---|---:|---:|---|
-|[Original PAMAP2 dataset](https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring) | 3,850,505 | 57 | Reported by the expanded preparation run; verify against the final CSV |
-| [Aggregated one-second windows](https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv) | 27,360 | 17 | Aggregated into one-second windows, calculated summary statistics and valid sample counts, and incorporated segment identifiers |
+|[Original PAMAP2 dataset](https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring) | 3,850,505 | 57 | Combined raw sensor recordings for 9 participants |
+| [Summary statistics dataset](https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv) | 27,360 | 17 | One-second summaries of heart rate, acceleration magnitude, and valid sample counts |
 
-: Dataset dimensions before and after aggregation. {#tbl-source-counts tbl-colwidths="[25,10,10,55]"}
+: Dataset dimensions before and after aggregation {#tbl-source-counts tbl-colwidths="[25,10,10,55]"}
 
 # Data preparation and Transformation
 
-The raw sensor recordings were combined into a single CSV file with identifiers for each participant, session, and sample. Transitional activities (activity_id = 0) were excluded, and only heart rate and three-axis acceleration (±16g) from the wrist, chest, and ankle were selected. 
+The raw sensor recordings were combined into a single CSV file with identifiers for each participant, session, and sample. Transitional activities `(activity_id = 0)` were excluded, and only heart rate and three-axis acceleration (±16g) from the wrist, chest, and ankle were selected. 
 
 The IMUs and heart rate monitor recorded data at 100 Hz and approximately 9 Hz, respectively, resulting in approximately 100 acceleration samples per sensor and nine heart rate samples per second.
 
@@ -87,7 +87,9 @@ This transformation reduced the data volume while preserving information on phys
 
 ## Database schema and table overview
 
-[Name the final MySQL schema. Describe the purpose and unit of observation of each table. Explain why activity segments connect participants and activities and how a segment relates to its windows.]
+The relational database was developed in MySQL under the schema `pamap2` and comprises four tables. The `subjects` and `activities` tables contain participant characteristics and physical activity information respectively. The `activity_segments` table links participants and activities. Each row represents a continuous period of a particular activity performed by a participant. Each segment has multiple one second windows (i.e. multiple one second intervals of data) stored in the `sensor_windows_1s` table, which contains aggregated sensor measurements.
+
+The unit of observation and dimensions of each table are all summarised in @tbl-database-counts.
 
 | Table | Unit of observation | Rows | Columns |
 |---|---|:---|:---|
@@ -96,25 +98,27 @@ This transformation reduced the data volume while preserving information on phys
 | `activity_segments` | One continuous activity segment per participant | 125 | 6 |
 | `sensor_windows_1s` | One one-second window within one segment | 27,360 | 17 |
 
-: Database entities and imported record counts. {#tbl-database-counts tbl-colwidths="[25,50,12,13]"}
+: Database entities and imported record counts {#tbl-database-counts tbl-colwidths="[25,50,12,13]"}
 
 ## Entity relationship diagram (ERD)
 
+![Entity Relationship Diagram](figures/ERD.png){#fig-erd width="80%" fig-pos="H"}
 
-The database structure is illustrated in @fig-erd.
+The database structure is illustrated in @fig-erd. Both `subjects` and `activities` have one-to-many relationships with `activity_segments`, which stores `subject_id` and `activity_id` as foreign keys. The `recording_id` distinguishes protocol and optional recording sessions.
 
-<!-- ![Entity Relationship Diagram](./reports/figures/ERD.png){#fig-erd width=100%} -->
-
-
-[Explain the one-to-many relationships: subjects to activity segments; activities to activity segments; activity segments to sensor windows. Explain the composite primary key for sensor windows. Keep recording identity on each segment so that protocol and optional sessions are distinguishable. Verify that the ERD matches the actual database.]
+The `activity_segments` table has a one-to-many relationship with `sensor_windows_1s` through `segment_id`. Since each activity segment contains multiple one-second windows, a composite primary key consisting of `segment_id` and `window_start_sec` was used to uniquely identify each window.
 
 ## Data dictionary
 
-The following dictionary uses the saved SQL definitions for the two lookup tables and the proposed relational design for the remaining tables. Verify all types, key constraints and nullability against `SHOW CREATE TABLE` before submission. PK denotes primary key; FK denotes foreign key; NN denotes NOT NULL; a dash denotes no special constraint specified. Proposed constraints are marked in the corresponding captions.
+The following data dictionaries describe the column definitions, data types, constraints, and variable descriptions for the four database tables. PK denotes primary key, FK denotes foreign key, NN denotes NOT NULL, and a dash (—) indicates no specified constraints.
+
+The database was designed using a normalized relational structure consisting of two dimension tables, a bridge table, and a fact table. This design separates descriptive information from sensor measurements to reduce data redundancy, maintain data integrity, and facilitate SQL analysis across participants and activities.
 
 ### Subjects
 
-| Column | SQL type | Constraint | Description |
+The `subjects` table  stores the demographic, physiological, and physical characteristics of the nine participants in the PAMAP2 study.
+
+| Column | Type | Constraint | Description |
 |---|---|---|---|
 | subject_id | INT | PK, NN | Unique participant ID (101–109) |
 | sex | VARCHAR(10) | — | Sex recorded in the subject metadata |
@@ -125,27 +129,29 @@ The following dictionary uses the saved SQL definitions for the two lookup table
 | max_hr | INT | — | Maximum heart rate (bpm) : 220 - age |
 | dominant_hand | VARCHAR(10) | — | Dominant hand: left or right |
 
-: Data dictionary for `subjects` {#tbl-dict-subjects tbl-colwidths="[25,17,13,45]"}
-
-The reported maximum heart rate equals 220 minus age for all nine subjects, suggesting an estimate rather than a measured maximum; the source does not specify the calculation method.
+: Data dictionary for `subjects` {#tbl-dict-subjects tbl-colwidths= "[25,17,13,45]"}
 
 ### Activities
 
-| Column | SQL type | Constraint | Description |
-|---|:---|---|---|
+The `activities` table stores physical activity classifications and their reference characteristics. `MET` is a reference measure of energy expenditure relative to rest. 
+
+\
+
+| Column | Type | Constraint | Description |
+|---|---|---|---|
 | activity_id | INT | PK, NN | Unique activity code from the source |
 | activity_name | VARCHAR(50) | — | Name of the physical activity |
-| estimated_duration_min | INT | Nullable | Total planned protocol duration (minutes); not actual recorded duration |
-| met_min | DECIMAL(4,1) | Nullable | Lower reference metabolic equivalent |
-| met_max | DECIMAL(4,1) | Nullable | Upper reference metabolic equivalent |
+| estimated_duration_min | INT | — | Total planned protocol duration (minutes); not actual recorded duration |
+| met_min | DECIMAL(4,1) | — | Lower reference metabolic equivalent |
+| met_max | DECIMAL(4,1) | — | Upper reference metabolic equivalent |
 
-: Data dictionary for `activities` {#tbl-dict-activities tbl-colwidths="[26,18,10,46]"}
-
-MET is a reference measure of energy expenditure relative to rest. Single MET values have identical lower and upper bounds. The protocol does not provide these MET or duration values for optional activities; the corresponding fields remain NULL. The Nordic walking MET range is marked uncertain in the original protocol. If the duration column is renamed or removed in the final database, update this dictionary.
+: Data dictionary for `activities`{#tbl-dict-activities tbl-colwidths="[26,18,10,46]"}
 
 ### Activity segments
 
-| Column | SQL type | Constraint | Description |
+The `activity_segments` table serves as a bridge table connecting participants and activities while distinguishing separate recording sessions and continuous activity periods.
+
+| Column | Type | Constraint | Description |
 |---|:---|:---|---|
 | segment_id | INT | PK, NN | Unique activity segment ID |
 | subject_id | INT | FK, NN | Participant ID |
@@ -154,13 +160,13 @@ MET is a reference measure of energy expenditure relative to rest. Single MET va
 | segment_start_sec | DECIMAL(10,2) | NN | First timestamp of the segment (sec) |
 | segment_end_sec | DECIMAL(10,2) | NN | Last timestamp of the segment (sec) |
 
-: Data dictionary for `activity_segments` {#tbl-dict-segments tbl-colwidths="[26,18,10,46]"}
-
-If `total_duration_sec`, `total_windows` or `total_samples` is materialized in this table rather than calculated in a query or view, add the corresponding dictionary entries. Elapsed segment duration is the last timestamp minus the first timestamp; sampled duration is a separate measure estimated from the raw sample count and sampling frequency.
+: Data dictionary for `activity_segments`{#tbl-dict-segments tbl-colwidths="[26,18,10,46]"}
 
 ### Sensor windows
 
-| Column | SQL type | Constraint | Description |
+The `sensor_windows_1s` table contains aggregated physiological and movement measurements for each activity segment, as well as the corresponding valid sample counts. The composite primary key is (`segment_id`, `window_start_sec`).
+
+| Column | Type | Constraint | Description |
 |---|:---|:---|---|
 | segment_id | INT | PK, FK, NN | Unique activity segment ID |
 | window_start_sec | INT | PK, NN | Window start time [ (sec) |
@@ -169,134 +175,100 @@ If `total_duration_sec`, `total_windows` or `total_samples` is materialized in t
 | last_timestamp_sec | DECIMAL(10,2) | NN | Last recorded timestamp (sec) |
 | raw_samples | INT | NN | Number of raw samples |
 | hr_samples | INT | NN | Number of valid HR samples |
-| mean_hr_bpm | DECIMAL(10,3) | Nullable | Mean heart rate (bpm) |
+| mean_hr_bpm | DECIMAL(10,3) | — | Mean heart rate (bpm) |
 | hand_accel_samples | INT | NN | Number of valid hand samples |
-| hand_accel_magnitude_mean | DECIMAL(10,3) | Nullable | Mean hand acceleration magnitude (m/s²) |
-| hand_accel_magnitude_sd | DECIMAL(10,3) | Nullable | Sample SD of hand acceleration magnitude (m/s²) |
+| hand_accel_magnitude_mean | DECIMAL(10,3) | — | Mean hand acceleration magnitude (m/s²) |
+| hand_accel_magnitude_sd | DECIMAL(10,3) | — | Sample SD of hand acceleration magnitude (m/s²) |
 | chest_accel_samples | INT | NN | Number of valid chest samples |
-| chest_accel_magnitude_mean | DECIMAL(10,3) | Nullable | Mean chest acceleration magnitude (m/s²) |
-| chest_accel_magnitude_sd | DECIMAL(10,3) | Nullable | Sample SD of chest acceleration magnitude (m/s²) |
+| chest_accel_magnitude_mean | DECIMAL(10,3) | — | Mean chest acceleration magnitude (m/s²) |
+| chest_accel_magnitude_sd | DECIMAL(10,3) | — | Sample SD of chest acceleration magnitude (m/s²) |
 | ankle_accel_samples | INT | NN | Number of valid ankle samples |
-| ankle_accel_magnitude_mean | DECIMAL(10,3) | Nullable | Mean ankle acceleration magnitude (m/s²) |
-| ankle_accel_magnitude_sd | DECIMAL(10,3) | Nullable | Sample SD of ankle acceleration magnitude (m/s²) |
+| ankle_accel_magnitude_mean | DECIMAL(10,3) | — | Mean ankle acceleration magnitude (m/s²) |
+| ankle_accel_magnitude_sd | DECIMAL(10,3) | — | Sample SD of ankle acceleration magnitude (m/s²) |
 
+: Data dictionary for `sensor_windows_1s` {#tbl-dict-windows tbl-colwidths="[34,18,14,34]"}
 
-: Data dictionary for `sensor_windows_1s`; composite PK is (`segment_id`, `window_start_sec`) {#tbl-dict-windows tbl-colwidths="[34,18,14,34]"}
-
-The prepared window CSV contains three additional identifier fields: `subject_id` (INT), `activity_id` (INT) and `recording_id` (VARCHAR(30)). In the proposed normalized design these are stored in `activity_segments` and obtained through a join. If the final window table still includes these fields, document them here and explain the design. A mean is NULL when there are no valid observations and a sample SD is NULL when fewer than two valid observations are available. The renamed acceleration columns retain units of m/s².
-
-## Constraints and design assumptions
-
-[Explain primary and foreign key choices, composite key uniqueness, nullability of unavailable sensor statistics and metadata, and any other constraints actually applied. Explain the choice of numeric types and VARCHAR fields. Do not report constraints that were not implemented.]
-
-**Figure 4.** [Insert full MySQL screenshot of final table definitions and constraints.]
-
-<!-- ![MySQL table definitions and implemented constraints.](figures/mysql_constraints.png){#fig-constraints width=100%} -->
-
-# Analytical questions and results
-
-[State the analytical strategy: compare activity-specific measurements; summarize within each participant and activity before comparing participants so that people with longer recordings do not automatically receive more weight. Define any minimum coverage rule before comparing results, and report which activities have adequate observations. The five questions below are suggested; edit them to match the SQL queries you actually execute.]
-
-## Activity Duration and Sensor Measurement Overview
-
-**Q1. How does recorded activity duration and wearable sensor measurements vary across participants and activities?**
-**Purpose:** [Explain the physiological motivation.]
-
-**SQL approach:** [Describe joins, grouping, aggregation and participant-level summaries in plain English.]
-
-**Results:** [Insert actual result table or summary and identify the exported CSV/view.]
-
-**Figure.** [Insert full MySQL screenshot for question 1.]
-
-<!-- ![MySQL query and results for activity-specific heart rate.](figures/mysql_q1.png){#fig-q1 width=100%} -->
-
-**Interpretation:** [Explain the observed patterns and limitations.]
+# Analytical Questions and Interpretation
 
 ## Activity Duration by Participant
 
-**Q2. What is the total recorded duration of each physical activity for each participant?**
+**Q1. How does recorded activity duration differ among participants and activities?**
 
-**Purpose:** [Explain why activity-specific heart rate patterns matter.]
+First, verify whether participants have comparable recording durations for each physical activity. Variations in observation time may affect heart rate and acceleration measurements, making direct comparisons less reliable.
 
-**SQL approach:** [Describe the aggregation, weighting by valid acceleration counts if appropriate, and sensor location(s) used.]
+**SQL approach:** Created a view (`activity_duration`) to calculate activity duration in minutes, pivoted participants from rows to columns using conditional aggregation (`CASE WHEN` and `SUM()`), and selected the shortest non-zero duration for each activity as the time cutoff for subsequent analyses.
 
-**Results:** [Insert actual results and identify the exported CSV/view.]
+![Total Recorded Duration by Participant](figures/Q1result.png){#fig-q1 width=100% fig-pos="H"} 
 
-**Figure.** [Insert full MySQL screenshot for question 2.]
+**Interpretation:** As shown in @fig-q1, total recorded duration varied substantially across participants, ranging from 27.15 to 78.21 minutes.
 
-<!-- ![MySQL query and results for activity-specific acceleration magnitude.](figures/mysql_q2.png){#fig-q2 width=100%} -->
 
-**Interpretation:** [Explain observed differences without equating magnitude directly with energy expenditure.]
+## Activity Duration Participant and Activity 
+
+**Q2. For each participant, how much time is spent in each activity?**
+
+To further investigate which activities contribute to these differences and determine a common observation period for each activity.
+
+**SQL approach:** Retrieved each activities durations and minimum non-zero time cutoffs from the `activity_duration` view created in Q1.
+
+
+![Total Recorded Duration by Participant and Activity (min)](figures/Q2result.png){#fig-q2 width=100% fig-pos="H"} 
+
+**Interpretation:** Recording times varied between participants and activities. In some cases, there was no data for a particular activity. This highlights the need to use a standard recording duration when comparing sensor data between participants. Activities recorded by only one participant (e.g. watching TV, car driving) are not useful for such comparisons.
+
 
 ## Mean Heart Rate and Acceleration Variability
 
-**Q3. How do mean heart rate and acceleration magnitude at different sensor locations vary across physical activities??**
+**Q3. Across activities, how do mean heart rate and acceleration magnitude compare across sensor locations?**
 
-**Purpose:** [Connect this question to inter-individual movement variability.]
+Question 3 examines individual differences in heart rate and movement patterns during the same physical activity. It also explores how sensor placement affects acceleration measurements to improve personal activity monitoring and guide sensor selection.
 
-**SQL approach:** [Compute participant-level summaries, then between-participant SD or another justified measure of dispersion. Report the number of participants per activity.]
+**SQL approach:** Created a view (`activity_sensor_means`) by joining `sensor_windows_1s`, `activity_segments`, and `activity_duration`. The `WHERE` clause limited sensor measurements to the time cut-off defined in Q2. The results were grouped by participant and activity (`GROUP BY`). Weighted means were calculated by summing the product of the mean of each window and its number of valid samples in that window using `SUM()`, then dividing by the total valid samples. `NULLIF()` avoided division by zero, and `ROUND()` kept 2 decimal places. The results were `ORDER BY` activity name and participant ID for easier comparison.
 
-**Results:** [Insert actual results and identify the exported CSV/view.]
+Weighting by sample count ensures that each valid observation contributes equally to the overall mean regardless of how many valid measurements are contained in each window.
 
-**Figure.** [Insert full MySQL screenshot for question 3.]
+![Results of Mean Heart Rate and Acceleration Comparisons](figures/Q3result.png){#fig-q3 width=100% fig-pos="H"} 
 
-<!-- ![MySQL query and results for between-participant acceleration variability.](figures/mysql_q3.png){#fig-q3 width=100%} -->
+**Interpretation:** Mean heart rate varied between participants doing the same physical activity. Acceleration measurements also changed depending on where the sensor was placed. These results show that it is important to consider both individual physiological responses and sensor placement when interpreting wearable data. This could help improve personalized activity monitoring and guide sensor selection. This clarifies that the figure displays only a subset of the query results.
 
-**Interpretation:** [Identify activities with more or less observed variability; note limited coverage.]
-
-## Heart Rate Variability Across Participants by Activity
+## Heart Rate Variability by Activity Across Participants
 
 **Q4. Which physical activities exhibit the greatest and least variability in heart rate across participants?**
 
-**Purpose:** [Explain why individual physiological differences matter when interpreting wearable data.]
+This question helps the researcher identify the activities with the greatest individual differences in heart rate, thus identifying which activities may be most suitable for individual physiological monitoring.
 
-**SQL approach:** [Describe valid-heart-rate-weighted participant summaries, between-participant variability and counts.]
+**SQL approach:** Using the participant level `activity_sensor_means` view, records were grouped by activity name (`GROUP BY`). The number of participants with valid HR measurements was determined with `COUNT()`, the mean HR across participants calculated with `AVG()`, and the between participant variability measured with `STDDEV_SAMP()`. Activities with fewer than 2 participants with valid measurements were excluded using `HAVING`. Results were rounded to 2 decimal places with `ROUND()` and ordered (`ORDER BY`) by activity from greatest to least variability.
 
-**Results:** [Insert actual results and identify the exported CSV/view.]
+![Results of Between-Participant Heart Rate Variability](figures/Q4result.png){#fig-q4 width=90% fig-pos="H"} 
 
-**Figure.** [Insert full MySQL screenshot for question 4.]
+**Interpretation:** 
 
-<!-- ![MySQL query and results for between-participant heart rate variability.](figures/mysql_q4.png){#fig-q4 width=100%} -->
+Vacuum cleaning had the greatest variation in heart rate across the participants (SD = 12.13 bpm), cycling had the least (SD = 3.95 bpm). Interstingly, the everyday domestic activities (vacuuming, laundry folding, house cleaning) all showed greater variation than either running or cycling.
 
-**Interpretation:** [Interpret observed differences without making clinical diagnoses.]
+This shows that individual differences in heart rate response are not only seen during very intense exercise. They also appear during normal daily activities. However, activities with fewer participants (e.g., playing soccer, n=2) should be interpreted with caution because of the small sample size.
 
-## Estimated Maximum Heart Rate Exceedance by Activity and Participant
+## Estimated Maximum Heart Rate Exceedance
 
-**Q5. Which participants exceed their estimated maximum heart rate and during which physical activities?** 
+**Q5. Do any participants exceed their estimated maximum heart rate, and if so, during which activities?** 
 
-**Purpose:** [Explain why sensor placement matters for wearable activity monitoring.]
+The standard formula for estimating maximum heart rate is `220 − age`. However, a person’s actual maximum heart rate may be higher or lower than this estimate. Underestimation may trigger unnecessary warnings, while overestimation may allow excessive exercise intensity to go unrecognized. This question examines how often recorded heart rates exceed the estimated maximum to assess the limitations of age-based thresholds and motivate further research into personalized heart rate warning thresholds.
 
-**SQL approach:** [Specify whether variability means within-window sample SD or between-participant variability; do not conflate the two. Compare locations using comparable participants/windows and report valid sample coverage.]
+**SQL approach:** The `WHERE` clause filtered for windows where the mean HR was above the participant's estimated maximum. The records were grouped by participant, activity and maximum HR using `GROUP BY`. `MAX()` was used to find the highest one second mean HR and `COUNT(*)` to count the number of windows which were above the threshold. The difference between the peak and the estimated maximum HR was calculated and rounded to 2 decimal places using `ROUND()`. The results were then `ORDER BY` to rank them from greatest to least in terms of HR exceedance.
 
-**Results:** [Insert actual results and identify the exported CSV/view.]
+![Results of Between-Participant Heart Rate Variability](figures/Q5result.png){#fig-q5 width=100% fig-pos="H"} 
 
-**Figure.** [Insert full MySQL screenshot for question 5.]
-
-<!-- ![MySQL query and results comparing acceleration variability by sensor location.](figures/mysql_q5.png){#fig-q5 width=100%} -->
-
-**Interpretation:** [Explain how observed variability differs across placements.]
-
-## Database views and exported results
-
-[Summarize the views created and their purpose, and identify the CSV file exported for each result. Include a full MySQL screenshot of the views and successful query execution.]
-
-| Analytical question | Actual view name | Exported result CSV |
-|---|---|---|
-| Q1 | [Name] | [File] |
-| Q2 | [Name] | [File] |
-| Q3 | [Name] | [File] |
-| Q4 | [Name] | [File] |
-| Q5 | [Name] | [File] |
-
-: Index of database views and exported analytical results. {#tbl-results-index}
-
-<!-- ![MySQL database views and query output.](figures/mysql_views.png){#fig-views width=100%} -->
+**Interpretation:** Participant 108 exceeded their predicted maximum heart rate during three activities: rope jumping, running, and playing soccer. Their peak one-second mean heart rates were higher than the predicted maximum by 13.67, 8.00, and 3.00 bpm, respectively. These results show age-based heart rate thresholds may have limitations and suggest more research is needed on personalized thresholds for wearable monitoring. Still, exceeding the estimated maximum does not always mean there is a health risk.
 
 # Discussion
 
 ## Summary of findings
 
-[Summarize the most important results across the analytical questions in your own words. Focus on what the data reveal rather than repeating every number.]
+The total time recorded for each participant ranged from 27.15 to 78.21 minutes. This study compared the recorded time for each activity across participants. Some activities, such as watching TV and driving, had data from only one participant, so we could not compare these between participants. Some recordings were also incomplete for each activity. Since heart rate and movement can change over time, the shortest non-zero recording time was used to to compare sensor data over a similar period.
+
+Household tasks such as vacuuming, folding laundry, and cleaning showed greater differences in heart rate between participants than exercise activities like running and cycling. One participant also exceeded their estimated maximum heart rate during rope jumping, running, and playing soccer.
+
+In summary, the study observed individual differences in physiological responses during both daily activities and intense exercise.
+
 
 ## Public health implications
 
@@ -313,17 +285,7 @@ The prepared window CSV contains three additional identifier fields: `subject_id
 # References {.unnumbered}
 
 - UCI Machine Learning Repository. *PAMAP2 Physical Activity Monitoring*. <https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring>
-- Dunn, J., Runge, R., & Snyder, M. (2018). Wearables and the medical revolution. Personalized Medicine, 15(5), 429–448. https://doi.org/10.2217/pme-2018-0044
-- Kristoffersson, A., & Lindén, M. (2022). A systematic review of wearable sensors for monitoring physical activity. Sensors, 22(2), 573. https://doi.org/10.3390/s22020573
+- Dunn, J., Runge, R., & Snyder, M. (2018). Wearables and the medical revolution. Personalized Medicine, 15(5), 429–448. <https://doi.org/10.2217/pme-2018-0044>
+- Kristoffersson, A., & Lindén, M. (2022). A systematic review of wearable sensors for monitoring physical activity. Sensors, 22(2), 573. <https://doi.org/10.3390/s22020573>
 - PAMAP2 dataset documentation: `readme.pdf`, `DataCollectionProtocol.pdf`, `DescriptionOfActivities.pdf`, `PerformedActivitiesSummary.pdf`, and `subjectInformation.pdf`.
 
-<!-- FINAL SUBMISSION CHECK (not rendered):
-- Report PDF or DOC with complete writing, actual record counts, dictionary, ERD, full MySQL screenshots (schema window, query editor, results grid and output grid), and descriptive captions for every figure/table.
-- At least 5 analytical questions and 5 successfully executed SQL queries.
-- At least 4 meaningful tables, every table with a PK, at least 2 tables with FK references; verify final DDL.
-- Commented .sql source files covering schema, loading, queries and views.
-- Input datasets (CSV/XLSX); rubric requests entire raw input data for maximum points. Preserve original raw recordings and provide combined raw CSV if practical, plus the actual imported CSVs.
-- Output CSVs from views/query results.
-- Final presentation slides incorporating feedback.
-- Verify all references and remove placeholders before submission.
--->

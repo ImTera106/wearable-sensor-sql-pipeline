@@ -1,13 +1,6 @@
 /*
-1. How does recorded activity duration and wearable sensor 
-measurements vary across participants and activities?
-*/
-
-SELECT * FROM PAMAP2.activity_duration;
-
-/*
-2. What is the total recorded duration of each 
-physical activity for each participant?
+Q1. How does recorded activity duration differ 
+among participants and activities?
 */
 
 SELECT SUM(subject_101) AS 101_total_time,
@@ -19,17 +12,36 @@ SELECT SUM(subject_101) AS 101_total_time,
        SUM(subject_107) AS 107_total_time,
        SUM(subject_108) AS 108_total_time,
        SUM(subject_109) AS 109_total_time
-FROM activity_duration;
+FROM PAMAP2.activity_duration;
 
 /*
-3. How do mean heart rate and acceleration magnitude 
-at different sensor locations vary across physical activities?
+Q2. For each participant, 
+how much time is spent in each activity?
+*/
+
+SELECT 
+    activity_id,
+    activity_name,
+    subject_101,
+    subject_102,
+    subject_103,
+    subject_104,
+    subject_105,
+    subject_106,
+    subject_107,
+    subject_108,
+    subject_109
+FROM PAMAP2.activity_duration;
+
+/*
+Q3. Across activities, how do mean heart rate and acceleration 
+magnitude compare across sensor locations?
 */
 
 SELECT * FROM activity_sensor_means;
 
 /*
-4. Which participants exceed their estimated maximum heart rate, 
+Q4. Which participants exceed their estimated maximum heart rate, 
 and during which physical activities?
 */
 
@@ -45,8 +57,8 @@ ORDER BY hr_stddev DESC;
 
 
 /*
-5. Is heart rate associated with acceleration magnitude 
-across participants performing the same physical activity?
+Q5. Do any participants exceed their estimated 
+maximum heart rate, and if so, during which activities??
 */
 
 

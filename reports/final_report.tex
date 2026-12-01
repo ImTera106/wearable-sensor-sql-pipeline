@@ -174,7 +174,7 @@ Activities}
 \makeatother
 \subtitle{DATA 521 \textbar{} Final Project}
 \author{Linglu Li}
-\date{November 30, 2026}
+\date{December 1, 2026}
 \begin{document}
 \maketitle
 
@@ -217,11 +217,12 @@ researchers interpret wearable sensor data across individuals and will
 in turn support future applications in individualised physical activity
 monitoring.
 
-Using SQL, this study examines activity duration for each participant,
-compares heart rate and acceleration across individuals and activities,
-and looks at how these measurements change over time. It also examines
-differences in acceleration across three locations: hand, chest, and
-ankle.
+Using SQL, this study examines recorded activity duration, compares
+heart rate and acceleration magnitude across participants, activities,
+and sensor locations. It also examines differences in heart rate
+responses among participants performing the same physical activity and
+identifies participants whose recorded heart rates exceed their
+estimated maximum heart rates.
 
 \section{Dataset}\label{dataset}
 
@@ -233,9 +234,10 @@ the
 \href{https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring}{UCI
 Machine Learning Repository}. Nine participants (eight males, one
 female) were involved in the study, all of whom were employees or
-students at DFKI. The mean age of the participants was 27.22 ± 3.31. The
-participants were asked to carry out 12 prescribed activities and some
-also carried out six optional activities.
+students at German Research Center for Artificial Intelligence (DFKI).
+The mean age of the participants was 27.22 ± 3.31. The participants were
+asked to carry out 12 prescribed activities and some also carried out
+six optional activities.
 
 Movement data were collected using three inertial measurement units
 (IMUs) mounted on the dominant wrist, chest and dominant side ankle at
@@ -250,7 +252,7 @@ coded as (\texttt{activity\_id\ =\ 0}).
 
 Further details on the study population, data collection protocol, and
 sensor specifications can be found in the
-\href{https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/PAMAP2_Doc/readme.pdf}{README}.
+\texttt{/PAMAP2\_Doc/readme.pdf}.
 
 \subsection{Dataset scope and size}\label{dataset-scope-and-size}
 
@@ -269,7 +271,7 @@ the analysis.
   >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5500}}@{}}
 \caption{Dataset dimensions before and after
-aggregation.}\label{tbl-source-counts}\tabularnewline
+aggregation}\label{tbl-source-counts}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Dataset stage
@@ -297,12 +299,11 @@ Description
 \bottomrule\noalign{}
 \endlastfoot
 \href{https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring}{Original
-PAMAP2 dataset} & 3,850,505 & 57 & Reported by the expanded preparation
-run; verify against the final CSV \\
-\href{https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv}{Aggregated
-one-second windows} & 27,360 & 17 & Aggregated into one-second windows,
-calculated summary statistics and valid sample counts, and incorporated
-segment identifiers \\
+PAMAP2 dataset} & 3,850,505 & 57 & Combined raw sensor recordings for 9
+participants \\
+\href{https://github.com/ImTera106/wearable-sensor-sql-pipeline/blob/main/data/processed/sensor_windows_1s.csv}{Summary
+statistics dataset} & 27,360 & 17 & One-second summaries of heart rate,
+acceleration magnitude, and valid sample counts \\
 \end{longtable}
 
 \section{Data preparation and
@@ -310,9 +311,9 @@ Transformation}\label{data-preparation-and-transformation}
 
 The raw sensor recordings were combined into a single CSV file with
 identifiers for each participant, session, and sample. Transitional
-activities (activity\_id = 0) were excluded, and only heart rate and
-three-axis acceleration (±16g) from the wrist, chest, and ankle were
-selected.
+activities \texttt{(activity\_id\ =\ 0)} were excluded, and only heart
+rate and three-axis acceleration (±16g) from the wrist, chest, and ankle
+were selected.
 
 The IMUs and heart rate monitor recorded data at 100 Hz and
 approximately 9 Hz, respectively, resulting in approximately 100
@@ -364,9 +365,19 @@ into four relational tables for subsequent SQL analysis.
 \subsection{Database schema and table
 overview}\label{database-schema-and-table-overview}
 
-{[}Name the final MySQL schema. Describe the purpose and unit of
-observation of each table. Explain why activity segments connect
-participants and activities and how a segment relates to its windows.{]}
+The relational database was developed in MySQL under the schema
+\texttt{pamap2} and comprises four tables. The \texttt{subjects} and
+\texttt{activities} tables contain participant characteristics and
+physical activity information respectively. The
+\texttt{activity\_segments} table links participants and activities.
+Each row represents a continuous period of a particular activity
+performed by a participant. Each segment has multiple one second windows
+(i.e.~multiple one second intervals of data) stored in the
+\texttt{sensor\_windows\_1s} table, which contains aggregated sensor
+measurements.
+
+The unit of observation and dimensions of each table are all summarised
+in Table~\ref{tbl-database-counts}.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
@@ -374,7 +385,7 @@ participants and activities and how a segment relates to its windows.{]}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1200}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1300}}@{}}
 \caption{Database entities and imported record
-counts.}\label{tbl-database-counts}\tabularnewline
+counts}\label{tbl-database-counts}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Table
@@ -412,55 +423,57 @@ participant & 125 & 6 \\
 \subsection{Entity relationship diagram
 (ERD)}\label{entity-relationship-diagram-erd}
 
-The database structure is illustrated in \textbf{?@fig-erd}.
+\begin{figure}[H]
 
-{[}Explain the one-to-many relationships: subjects to activity segments;
-activities to activity segments; activity segments to sensor windows.
-Explain the composite primary key for sensor windows. Keep recording
-identity on each segment so that protocol and optional sessions are
-distinguishable. Verify that the ERD matches the actual database.{]}
+\centering{
+
+\includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{figures/ERD.png}
+
+}
+
+\caption{\label{fig-erd}Entity Relationship Diagram}
+
+\end{figure}%
+
+The database structure is illustrated in Figure~\ref{fig-erd}. Both
+\texttt{subjects} and \texttt{activities} have one-to-many relationships
+with \texttt{activity\_segments}, which stores \texttt{subject\_id} and
+\texttt{activity\_id} as foreign keys. The \texttt{recording\_id}
+distinguishes protocol and optional recording sessions.
+
+The \texttt{activity\_segments} table has a one-to-many relationship
+with \texttt{sensor\_windows\_1s} through \texttt{segment\_id}. Since
+each activity segment contains multiple one-second windows, a composite
+primary key consisting of \texttt{segment\_id} and
+\texttt{window\_start\_sec} was used to uniquely identify each window.
 
 \subsection{Data dictionary}\label{data-dictionary}
 
-The following dictionary uses the saved SQL definitions for the two
-lookup tables and the proposed relational design for the remaining
-tables. Verify all types, key constraints and nullability against
-\texttt{SHOW\ CREATE\ TABLE} before submission. PK denotes primary key;
-FK denotes foreign key; NN denotes NOT NULL; a dash denotes no special
-constraint specified. Proposed constraints are marked in the
-corresponding captions.
+The following data dictionaries describe the column definitions, data
+types, constraints, and variable descriptions for the four database
+tables. PK denotes primary key, FK denotes foreign key, NN denotes NOT
+NULL, and a dash (---) indicates no specified constraints.
+
+The database was designed using a normalized relational structure
+consisting of two dimension tables, a bridge table, and a fact table.
+This design separates descriptive information from sensor measurements
+to reduce data redundancy, maintain data integrity, and facilitate SQL
+analysis across participants and activities.
 
 \subsubsection{Subjects}\label{subjects}
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1300}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4500}}@{}}
+The \texttt{subjects} table stores the demographic, physiological, and
+physical characteristics of the nine participants in the PAMAP2 study.
+
+\begin{longtable}[]{@{}llll@{}}
 \caption{Data dictionary for
-\texttt{subjects}}\label{tbl-dict-subjects}\tabularnewline
+\texttt{subjects}}\label{tbl-dict-subjects-tbl-colwidths-25171345}\tabularnewline
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Column
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Constraint
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Column & Type & Constraint & Description \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Column
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Constraint
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Description
-\end{minipage} \\
+Column & Type & Constraint & Description \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -475,24 +488,25 @@ max\_hr & INT & --- & Maximum heart rate (bpm) : 220 - age \\
 dominant\_hand & VARCHAR(10) & --- & Dominant hand: left or right \\
 \end{longtable}
 
-The reported maximum heart rate equals 220 minus age for all nine
-subjects, suggesting an estimate rather than a measured maximum; the
-source does not specify the calculation method.
-
 \subsubsection{Activities}\label{activities}
 
+The \texttt{activities} table stores physical activity classifications
+and their reference characteristics. \texttt{MET} is a reference measure
+of energy expenditure relative to rest.
+
+\hfill\break
+
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}@{}}
-\caption{Data dictionary for
-\texttt{activities}}\label{tbl-dict-activities}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{Data dictionary for \texttt{activities}}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -504,7 +518,7 @@ Description
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -516,35 +530,29 @@ Description
 \endlastfoot
 activity\_id & INT & PK, NN & Unique activity code from the source \\
 activity\_name & VARCHAR(50) & --- & Name of the physical activity \\
-estimated\_duration\_min & INT & Nullable & Total planned protocol
-duration (minutes); not actual recorded duration \\
-met\_min & DECIMAL(4,1) & Nullable & Lower reference metabolic
-equivalent \\
-met\_max & DECIMAL(4,1) & Nullable & Upper reference metabolic
-equivalent \\
+estimated\_duration\_min & INT & --- & Total planned protocol duration
+(minutes); not actual recorded duration \\
+met\_min & DECIMAL(4,1) & --- & Lower reference metabolic equivalent \\
+met\_max & DECIMAL(4,1) & --- & Upper reference metabolic equivalent \\
 \end{longtable}
-
-MET is a reference measure of energy expenditure relative to rest.
-Single MET values have identical lower and upper bounds. The protocol
-does not provide these MET or duration values for optional activities;
-the corresponding fields remain NULL. The Nordic walking MET range is
-marked uncertain in the original protocol. If the duration column is
-renamed or removed in the final database, update this dictionary.
 
 \subsubsection{Activity segments}\label{activity-segments}
 
+The \texttt{activity\_segments} table serves as a bridge table
+connecting participants and activities while distinguishing separate
+recording sessions and continuous activity periods.
+
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}@{}}
-\caption{Data dictionary for
-\texttt{activity\_segments}}\label{tbl-dict-segments}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2143}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2857}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2143}}@{}}
+\caption{Data dictionary for \texttt{activity\_segments}}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -556,7 +564,7 @@ Description
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -576,28 +584,25 @@ segment\_end\_sec & DECIMAL(10,2) & NN & Last timestamp of the segment
 (sec) \\
 \end{longtable}
 
-If \texttt{total\_duration\_sec}, \texttt{total\_windows} or
-\texttt{total\_samples} is materialized in this table rather than
-calculated in a query or view, add the corresponding dictionary entries.
-Elapsed segment duration is the last timestamp minus the first
-timestamp; sampled duration is a separate measure estimated from the raw
-sample count and sampling frequency.
-
 \subsubsection{Sensor windows}\label{sensor-windows}
+
+The \texttt{sensor\_windows\_1s} table contains aggregated physiological
+and movement measurements for each activity segment, as well as the
+corresponding valid sample counts. The composite primary key is
+(\texttt{segment\_id}, \texttt{window\_start\_sec}).
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3400}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1400}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3400}}@{}}
-\caption{Data dictionary for \texttt{sensor\_windows\_1s}; composite PK
-is (\texttt{segment\_id},
-\texttt{window\_start\_sec})}\label{tbl-dict-windows}\tabularnewline
+\caption{Data dictionary for
+\texttt{sensor\_windows\_1s}}\label{tbl-dict-windows}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -609,7 +614,7 @@ Description
 \begin{minipage}[b]{\linewidth}\raggedright
 Column
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SQL type
+Type
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Constraint
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
@@ -628,183 +633,235 @@ last\_timestamp\_sec & DECIMAL(10,2) & NN & Last recorded timestamp
 (sec) \\
 raw\_samples & INT & NN & Number of raw samples \\
 hr\_samples & INT & NN & Number of valid HR samples \\
-mean\_hr\_bpm & DECIMAL(10,3) & Nullable & Mean heart rate (bpm) \\
+mean\_hr\_bpm & DECIMAL(10,3) & --- & Mean heart rate (bpm) \\
 hand\_accel\_samples & INT & NN & Number of valid hand samples \\
-hand\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean hand
+hand\_accel\_magnitude\_mean & DECIMAL(10,3) & --- & Mean hand
 acceleration magnitude (m/s²) \\
-hand\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
-hand acceleration magnitude (m/s²) \\
+hand\_accel\_magnitude\_sd & DECIMAL(10,3) & --- & Sample SD of hand
+acceleration magnitude (m/s²) \\
 chest\_accel\_samples & INT & NN & Number of valid chest samples \\
-chest\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean chest
+chest\_accel\_magnitude\_mean & DECIMAL(10,3) & --- & Mean chest
 acceleration magnitude (m/s²) \\
-chest\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
-chest acceleration magnitude (m/s²) \\
+chest\_accel\_magnitude\_sd & DECIMAL(10,3) & --- & Sample SD of chest
+acceleration magnitude (m/s²) \\
 ankle\_accel\_samples & INT & NN & Number of valid ankle samples \\
-ankle\_accel\_magnitude\_mean & DECIMAL(10,3) & Nullable & Mean ankle
+ankle\_accel\_magnitude\_mean & DECIMAL(10,3) & --- & Mean ankle
 acceleration magnitude (m/s²) \\
-ankle\_accel\_magnitude\_sd & DECIMAL(10,3) & Nullable & Sample SD of
-ankle acceleration magnitude (m/s²) \\
+ankle\_accel\_magnitude\_sd & DECIMAL(10,3) & --- & Sample SD of ankle
+acceleration magnitude (m/s²) \\
 \end{longtable}
 
-The prepared window CSV contains three additional identifier fields:
-\texttt{subject\_id} (INT), \texttt{activity\_id} (INT) and
-\texttt{recording\_id} (VARCHAR(30)). In the proposed normalized design
-these are stored in \texttt{activity\_segments} and obtained through a
-join. If the final window table still includes these fields, document
-them here and explain the design. A mean is NULL when there are no valid
-observations and a sample SD is NULL when fewer than two valid
-observations are available. The renamed acceleration columns retain
-units of m/s².
-
-\subsection{Constraints and design
-assumptions}\label{constraints-and-design-assumptions}
-
-{[}Explain primary and foreign key choices, composite key uniqueness,
-nullability of unavailable sensor statistics and metadata, and any other
-constraints actually applied. Explain the choice of numeric types and
-VARCHAR fields. Do not report constraints that were not implemented.{]}
-
-\textbf{Figure 4.} {[}Insert full MySQL screenshot of final table
-definitions and constraints.{]}
-
-\section{Analytical questions and
-results}\label{analytical-questions-and-results}
-
-{[}State the analytical strategy: compare activity-specific
-measurements; summarize within each participant and activity before
-comparing participants so that people with longer recordings do not
-automatically receive more weight. Define any minimum coverage rule
-before comparing results, and report which activities have adequate
-observations. The five questions below are suggested; edit them to match
-the SQL queries you actually execute.{]}
-
-\subsection{Activity Duration and Sensor Measurement
-Overview}\label{activity-duration-and-sensor-measurement-overview}
-
-\textbf{Q1. How does recorded activity duration and wearable sensor
-measurements vary across participants and activities?} \textbf{Purpose:}
-{[}Explain the physiological motivation.{]}
-
-\textbf{SQL approach:} {[}Describe joins, grouping, aggregation and
-participant-level summaries in plain English.{]}
-
-\textbf{Results:} {[}Insert actual result table or summary and identify
-the exported CSV/view.{]}
-
-\textbf{Figure.} {[}Insert full MySQL screenshot for question 1.{]}
-
-\textbf{Interpretation:} {[}Explain the observed patterns and
-limitations.{]}
+\section{Analytical Questions and
+Interpretation}\label{analytical-questions-and-interpretation}
 
 \subsection{Activity Duration by
 Participant}\label{activity-duration-by-participant}
 
-\textbf{Q2. What is the total recorded duration of each physical
-activity for each participant?}
+\textbf{Q1. How does recorded activity duration differ among
+participants and activities?}
 
-\textbf{Purpose:} {[}Explain why activity-specific heart rate patterns
-matter.{]}
+First, verify whether participants have comparable recording durations
+for each physical activity. Variations in observation time may affect
+heart rate and acceleration measurements, making direct comparisons less
+reliable.
 
-\textbf{SQL approach:} {[}Describe the aggregation, weighting by valid
-acceleration counts if appropriate, and sensor location(s) used.{]}
+\textbf{SQL approach:} Created a view (\texttt{activity\_duration}) to
+calculate activity duration in minutes, pivoted participants from rows
+to columns using conditional aggregation (\texttt{CASE\ WHEN} and
+\texttt{SUM()}), and selected the shortest non-zero duration for each
+activity as the time cutoff for subsequent analyses.
 
-\textbf{Results:} {[}Insert actual results and identify the exported
-CSV/view.{]}
+\begin{figure}[H]
 
-\textbf{Figure.} {[}Insert full MySQL screenshot for question 2.{]}
+\centering{
 
-\textbf{Interpretation:} {[}Explain observed differences without
-equating magnitude directly with energy expenditure.{]}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/Q1result.png}
+
+}
+
+\caption{\label{fig-q1}Total Recorded Duration by Participant}
+
+\end{figure}%
+
+\textbf{Interpretation:} As shown in Figure~\ref{fig-q1}, total recorded
+duration varied substantially across participants, ranging from 27.15 to
+78.21 minutes.
+
+\subsection{Activity Duration Participant and
+Activity}\label{activity-duration-participant-and-activity}
+
+\textbf{Q2. For each participant, how much time is spent in each
+activity?}
+
+To further investigate which activities contribute to these differences
+and determine a common observation period for each activity.
+
+\textbf{SQL approach:} Retrieved each activities durations and minimum
+non-zero time cutoffs from the \texttt{activity\_duration} view created
+in Q1.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/Q2result.png}
+
+}
+
+\caption{\label{fig-q2}Total Recorded Duration by Participant and
+Activity (min)}
+
+\end{figure}%
+
+\textbf{Interpretation:} Recording times varied between participants and
+activities. In some cases, there was no data for a particular activity.
+This highlights the need to use a standard recording duration when
+comparing sensor data between participants. Activities recorded by only
+one participant (e.g.~watching TV, car driving) are not useful for such
+comparisons.
 
 \subsection{Mean Heart Rate and Acceleration
 Variability}\label{mean-heart-rate-and-acceleration-variability}
 
-\textbf{Q3. How do mean heart rate and acceleration magnitude at
-different sensor locations vary across physical activities??}
+\textbf{Q3. Across activities, how do mean heart rate and acceleration
+magnitude compare across sensor locations?}
 
-\textbf{Purpose:} {[}Connect this question to inter-individual movement
-variability.{]}
+Question 3 examines individual differences in heart rate and movement
+patterns during the same physical activity. It also explores how sensor
+placement affects acceleration measurements to improve personal activity
+monitoring and guide sensor selection.
 
-\textbf{SQL approach:} {[}Compute participant-level summaries, then
-between-participant SD or another justified measure of dispersion.
-Report the number of participants per activity.{]}
+\textbf{SQL approach:} Created a view (\texttt{activity\_sensor\_means})
+by joining \texttt{sensor\_windows\_1s}, \texttt{activity\_segments},
+and \texttt{activity\_duration}. The \texttt{WHERE} clause limited
+sensor measurements to the time cut-off defined in Q2. The results were
+grouped by participant and activity (\texttt{GROUP\ BY}). Weighted means
+were calculated by summing the product of the mean of each window and
+its number of valid samples in that window using \texttt{SUM()}, then
+dividing by the total valid samples. \texttt{NULLIF()} avoided division
+by zero, and \texttt{ROUND()} kept 2 decimal places. The results were
+\texttt{ORDER\ BY} activity name and participant ID for easier
+comparison.
 
-\textbf{Results:} {[}Insert actual results and identify the exported
-CSV/view.{]}
+Weighting by sample count ensures that each valid observation
+contributes equally to the overall mean regardless of how many valid
+measurements are contained in each window.
 
-\textbf{Figure.} {[}Insert full MySQL screenshot for question 3.{]}
+\begin{figure}[H]
 
-\textbf{Interpretation:} {[}Identify activities with more or less
-observed variability; note limited coverage.{]}
+\centering{
 
-\subsection{Heart Rate Variability Across Participants by
-Activity}\label{heart-rate-variability-across-participants-by-activity}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/Q3result.png}
+
+}
+
+\caption{\label{fig-q3}Results of Mean Heart Rate and Acceleration
+Comparisons}
+
+\end{figure}%
+
+\textbf{Interpretation:} Mean heart rate varied between participants
+doing the same physical activity. Acceleration measurements also changed
+depending on where the sensor was placed. These results show that it is
+important to consider both individual physiological responses and sensor
+placement when interpreting wearable data. This could help improve
+personalized activity monitoring and guide sensor selection. This
+clarifies that the figure displays only a subset of the query results.
+
+\subsection{Heart Rate Variability by Activity Across
+Participants}\label{heart-rate-variability-by-activity-across-participants}
 
 \textbf{Q4. Which physical activities exhibit the greatest and least
 variability in heart rate across participants?}
 
-\textbf{Purpose:} {[}Explain why individual physiological differences
-matter when interpreting wearable data.{]}
+This question helps the researcher identify the activities with the
+greatest individual differences in heart rate, thus identifying which
+activities may be most suitable for individual physiological monitoring.
 
-\textbf{SQL approach:} {[}Describe valid-heart-rate-weighted participant
-summaries, between-participant variability and counts.{]}
+\textbf{SQL approach:} Using the participant level
+\texttt{activity\_sensor\_means} view, records were grouped by activity
+name (\texttt{GROUP\ BY}). The number of participants with valid HR
+measurements was determined with \texttt{COUNT()}, the mean HR across
+participants calculated with \texttt{AVG()}, and the between participant
+variability measured with \texttt{STDDEV\_SAMP()}. Activities with fewer
+than 2 participants with valid measurements were excluded using
+\texttt{HAVING}. Results were rounded to 2 decimal places with
+\texttt{ROUND()} and ordered (\texttt{ORDER\ BY}) by activity from
+greatest to least variability.
 
-\textbf{Results:} {[}Insert actual results and identify the exported
-CSV/view.{]}
+\begin{figure}[H]
 
-\textbf{Figure.} {[}Insert full MySQL screenshot for question 4.{]}
+\centering{
 
-\textbf{Interpretation:} {[}Interpret observed differences without
-making clinical diagnoses.{]}
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{figures/Q4result.png}
 
-\subsection{Estimated Maximum Heart Rate Exceedance by Activity and
-Participant}\label{estimated-maximum-heart-rate-exceedance-by-activity-and-participant}
+}
 
-\textbf{Q5. Which participants exceed their estimated maximum heart rate
-and during which physical activities?}
+\caption{\label{fig-q4}Results of Between-Participant Heart Rate
+Variability}
 
-\textbf{Purpose:} {[}Explain why sensor placement matters for wearable
-activity monitoring.{]}
+\end{figure}%
 
-\textbf{SQL approach:} {[}Specify whether variability means
-within-window sample SD or between-participant variability; do not
-conflate the two. Compare locations using comparable
-participants/windows and report valid sample coverage.{]}
+\textbf{Interpretation:}
 
-\textbf{Results:} {[}Insert actual results and identify the exported
-CSV/view.{]}
+Vacuum cleaning had the greatest variation in heart rate across the
+participants (SD = 12.13 bpm), cycling had the least (SD = 3.95 bpm).
+Interstingly, the everyday domestic activities (vacuuming, laundry
+folding, house cleaning) all showed greater variation than either
+running or cycling.
 
-\textbf{Figure.} {[}Insert full MySQL screenshot for question 5.{]}
+This shows that individual differences in heart rate response are not
+only seen during very intense exercise. They also appear during normal
+daily activities. However, activities with fewer participants (e.g.,
+playing soccer, n=2) should be interpreted with caution because of the
+small sample size.
 
-\textbf{Interpretation:} {[}Explain how observed variability differs
-across placements.{]}
+\subsection{Estimated Maximum Heart Rate
+Exceedance}\label{estimated-maximum-heart-rate-exceedance}
 
-\subsection{Database views and exported
-results}\label{database-views-and-exported-results}
+\textbf{Q5. Do any participants exceed their estimated maximum heart
+rate, and if so, during which activities?}
 
-{[}Summarize the views created and their purpose, and identify the CSV
-file exported for each result. Include a full MySQL screenshot of the
-views and successful query execution.{]}
+The standard formula for estimating maximum heart rate is
+\texttt{220\ −\ age}. However, a person's actual maximum heart rate may
+be higher or lower than this estimate. Underestimation may trigger
+unnecessary warnings, while overestimation may allow excessive exercise
+intensity to go unrecognized. This question examines how often recorded
+heart rates exceed the estimated maximum to assess the limitations of
+age-based thresholds and motivate further research into personalized
+heart rate warning thresholds.
 
-\begin{longtable}[]{@{}lll@{}}
-\caption{Index of database views and exported analytical
-results.}\label{tbl-results-index}\tabularnewline
-\toprule\noalign{}
-Analytical question & Actual view name & Exported result CSV \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-Analytical question & Actual view name & Exported result CSV \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Q1 & {[}Name{]} & {[}File{]} \\
-Q2 & {[}Name{]} & {[}File{]} \\
-Q3 & {[}Name{]} & {[}File{]} \\
-Q4 & {[}Name{]} & {[}File{]} \\
-Q5 & {[}Name{]} & {[}File{]} \\
-\end{longtable}
+\textbf{SQL approach:} The \texttt{WHERE} clause filtered for windows
+where the mean HR was above the participant's estimated maximum. The
+records were grouped by participant, activity and maximum HR using
+\texttt{GROUP\ BY}. \texttt{MAX()} was used to find the highest one
+second mean HR and \texttt{COUNT(*)} to count the number of windows
+which were above the threshold. The difference between the peak and the
+estimated maximum HR was calculated and rounded to 2 decimal places
+using \texttt{ROUND()}. The results were then \texttt{ORDER\ BY} to rank
+them from greatest to least in terms of HR exceedance.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/Q5result.png}
+
+}
+
+\caption{\label{fig-q5}Results of Between-Participant Heart Rate
+Variability}
+
+\end{figure}%
+
+\textbf{Interpretation:} Participant 108 exceeded their predicted
+maximum heart rate during three activities: rope jumping, running, and
+playing soccer. Their peak one-second mean heart rates were higher than
+the predicted maximum by 13.67, 8.00, and 3.00 bpm, respectively. These
+results show age-based heart rate thresholds may have limitations and
+suggest more research is needed on personalized thresholds for wearable
+monitoring. Still, exceeding the estimated maximum does not always mean
+there is a health risk.
 
 \section{Discussion}\label{discussion}
 
@@ -849,11 +906,11 @@ learned from building and querying the relational database.{]}
 \item
   Dunn, J., Runge, R., \& Snyder, M. (2018). Wearables and the medical
   revolution. Personalized Medicine, 15(5), 429--448.
-  https://doi.org/10.2217/pme-2018-0044
+  \url{https://doi.org/10.2217/pme-2018-0044}
 \item
   Kristoffersson, A., \& Lindén, M. (2022). A systematic review of
   wearable sensors for monitoring physical activity. Sensors, 22(2),
-  573. https://doi.org/10.3390/s22020573
+  573. \url{https://doi.org/10.3390/s22020573}
 \item
   PAMAP2 dataset documentation: \texttt{readme.pdf},
   \texttt{DataCollectionProtocol.pdf},
