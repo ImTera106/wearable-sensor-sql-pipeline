@@ -154,7 +154,7 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={Exploring Heart Rate and Movement Patterns Across Physical Activities},
+  pdftitle={Wearable Sensor Analysis for Personalized Physiological Monitoring},
   pdfauthor={Linglu Li},
   colorlinks=true,
   linkcolor={blue},
@@ -164,8 +164,8 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Exploring Heart Rate and Movement Patterns Across Physical
-Activities}
+\title{Wearable Sensor Analysis for Personalized Physiological
+Monitoring}
 \usepackage{etoolbox}
 \makeatletter
 \providecommand{\subtitle}[1]{% add subtitle to \maketitle
@@ -174,7 +174,7 @@ Activities}
 \makeatother
 \subtitle{DATA 521 \textbar{} Final Project}
 \author{Linglu Li}
-\date{December 1, 2026}
+\date{December 2, 2026}
 \begin{document}
 \maketitle
 
@@ -195,12 +195,13 @@ significance}\label{background-and-public-health-significance}
 Wearable sensors are becoming increasingly important in healthcare as
 they allow continuous health monitoring in the real world. Traditional
 clinical assessment is limited because it occurs only at periodic visits
-and relies on patient self-report, which is prone to recall bias and may
-not give the full picture of a patient's health. Wearable sensors
-(smartwatches, fitness trackers, medical monitoring devices etc) provide
-a practical solution by enabling real-world monitoring. This allows
-earlier problem detection, tailored treatment, and improved outcomes
-(Dunn et al., 2018; Kristoffersson \& Lindén, 2022).
+and relies on patient self-report, which may be incomplete, hard to
+recall accurately, and may not provide a full picture of a patient's
+health. Wearable sensors (smartwatches, fitness trackers, medical
+monitoring devices, etc.) provide a practical solution by enabling
+real-world monitoring. This allows earlier problem detection, tailored
+treatment, and improved outcomes (Dunn et al., 2018; Kristoffersson \&
+Lindén, 2022).
 
 For instance, wearable heart rate monitors can detect arrhythmias and
 motion sensors can monitor gait changes in Parkinson's patients (Dunn et
@@ -212,7 +213,7 @@ activities, and sensor locations.
 
 This project looks at how movement patterns and heart rate responses
 differ between individuals when they perform the same physical activity.
-It's hoped that a better understanding of these differences will help
+It aims to provide a better understanding of these differences will help
 researchers interpret wearable sensor data across individuals and will
 in turn support future applications in individualised physical activity
 monitoring.
@@ -235,9 +236,9 @@ the
 Machine Learning Repository}. Nine participants (eight males, one
 female) were involved in the study, all of whom were employees or
 students at German Research Center for Artificial Intelligence (DFKI).
-The mean age of the participants was 27.22 ± 3.31. The participants were
-asked to carry out 12 prescribed activities and some also carried out
-six optional activities.
+The mean age of the participants was 27.22 ± 3.31. Participants
+completed 12 prescribed activities; some also completed six optional
+activities.
 
 Movement data were collected using three inertial measurement units
 (IMUs) mounted on the dominant wrist, chest and dominant side ankle at
@@ -317,7 +318,7 @@ were selected.
 
 The IMUs and heart rate monitor recorded data at 100 Hz and
 approximately 9 Hz, respectively, resulting in approximately 100
-acceleration samples per sensor and nine heart rate samples per second.
+acceleration samples per sensor and 9 heart rate samples per second.
 
 To simplify the analysis, acceleration measurements along the three axes
 were converted into acceleration magnitude:
@@ -867,32 +868,54 @@ there is a health risk.
 
 \subsection{Summary of findings}\label{summary-of-findings}
 
-{[}Summarize the most important results across the analytical questions
-in your own words. Focus on what the data reveal rather than repeating
-every number.{]}
+The total time recorded for each participant ranged from 27.15 to 78.21
+minutes. This study compared the recorded time for each activity across
+participants. Some activities, such as watching TV and driving, had data
+from only one participant, so we could not compare these between
+participants. Some recordings were also incomplete for each activity.
+Since heart rate and movement can change over time, the shortest
+non-zero recording time was used to to compare sensor data over a
+similar period.
+
+Household tasks such as vacuuming, folding laundry, and cleaning showed
+greater differences in heart rate between participants than exercise
+activities like running and cycling. One participant also exceeded their
+estimated maximum heart rate during rope jumping, running, and playing
+soccer.
+
+In summary, the study observed individual differences in physiological
+responses during both daily activities and intense exercise.
 
 \subsection{Public health
 implications}\label{public-health-implications}
 
-{[}Discuss how understanding activity-specific, between-participant and
-sensor-placement variability may help researchers interpret wearable
-measurements and design more reliable activity-monitoring methods.
-Clearly distinguish potential applications from findings demonstrated by
-this dataset.{]}
+As AI-powered health technologies become more accessible, personalized
+health recommendations increasingly draw on individual data. Developing
+reliable recommendation algorithms requires understanding how
+physiological responses and movement patterns vary among people
+performing the same activity, and how sensor placement influences
+movement measurements.
+
+This project studies these sources of variation in wearable-sensor data
+to assess their relevance to robust, personalized health advice.
 
 \subsection{Limitations}\label{limitations}
 
-{[}Discuss the small sample of nine participants, sex imbalance, uneven
-activity coverage, differences between protocol and optional recording
-contexts, sensor missingness and unequal sampling rates. Explain the
-loss of temporal detail from one-second aggregation, the inclusion of
-gravity in acceleration magnitude and the absence of clinical
-outcomes.{]}
+Recording durations varied across participants and activities, which may
+affect comparisons of heart rate and acceleration measurements. The
+sample size (n=9) limited demographic diversity. Additionally, the study
+population was relatively homogeneous, mostly young adults, which may
+not represent broader populations.
 
-\section{Conclusion}\label{conclusion}
-
-{[}Briefly restate the project objective, the main findings and what was
-learned from building and querying the relational database.{]}
+Future studies could build on the results by including a larger, more
+diverse sample, additional physiological measures such as blood pressure
+and oxygen saturation, and sensors like gyroscopes and magnetometers.
+These additions could clarify how physiologic responses and movement
+patterns differ among individuals. Because maximum heart rate was
+estimated rather than measured clinically, exceeding the estimate does
+not establish an abnormal response. Further work could also examine how
+individual maximum heart rate works. Differences could help inform
+decisions about refining device settings.
 
 \section*{References}\label{references}
 \addcontentsline{toc}{section}{References}

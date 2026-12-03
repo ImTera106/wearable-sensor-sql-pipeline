@@ -41,8 +41,8 @@ magnitude compare across sensor locations?
 SELECT * FROM activity_sensor_means;
 
 /*
-Q4. Which participants exceed their estimated maximum heart rate, 
-and during which physical activities?
+Q4. Which physical activities exhibit the greatest and
+least variability in heart rate across participants?
 */
 
 SELECT

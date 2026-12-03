@@ -38,7 +38,7 @@ SELECT
     COUNT(mean_hr) AS n_subjects_hr,
     ROUND(AVG(mean_hr), 2) AS avg_hr,
     ROUND(STDDEV_SAMP(mean_hr), 2) AS hr_stddev
-FROM hr_variability
+FROM PAMAP2.activity_sensor_means
 GROUP BY activity_name
 HAVING COUNT(mean_hr) >= 2
 ORDER BY hr_stddev DESC;

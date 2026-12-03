@@ -1,5 +1,5 @@
 /*
-
+Create a view to summarize activity duration and establish activity-specific time cutoffs.
 */
 
 CREATE OR REPLACE VIEW activity_duration AS
@@ -56,11 +56,11 @@ SELECT
     ROUND(SUM(w.hr_samples*w.mean_hr_bpm)/ 
     NULLIF(SUM(w.hr_samples), 0), 2) AS mean_hr,
     ROUND(SUM(w.hand_accel_samples*w.hand_accel_magnitude_mean)/ 
-    NULLIF(SUM(w.hand_accel_samples), 0), 2) AS mean_hand_accel_magnitude,
+    NULLIF(SUM(w.hand_accel_samples), 0), 2) AS hand_accel_magnitude_mean,
     ROUND(SUM(w.chest_accel_samples*w.chest_accel_magnitude_mean)/ 
-    NULLIF(SUM(w.chest_accel_samples), 0), 2) AS mean_chest_accel_magnitude,
+    NULLIF(SUM(w.chest_accel_samples), 0), 2) AS chest_accel_magnitude_mean,
     ROUND(SUM(w.ankle_accel_samples*w.ankle_accel_magnitude_mean)/ 
-    NULLIF(SUM(w.ankle_accel_samples), 0), 2) AS mean_ankle_accel_magnitude
+    NULLIF(SUM(w.ankle_accel_samples), 0), 2) AS ankle_accel_magnitude_mean
 FROM sensor_windows_1s w
 JOIN activity_segments s
     ON w.segment_id = s.segment_id
@@ -69,7 +69,8 @@ JOIN activity_duration d
 WHERE w.window_start_sec >= s.segment_start_sec
   AND w.window_end_sec - s.segment_start_sec
       <= d.min_duration_min * 60
-GROUP BY s.subject_id, d.activity_name;
+GROUP BY s.subject_id, d.activity_name
+ORDER BY d.activity_name, s.subject_id;
 
 
 
